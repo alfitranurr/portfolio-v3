@@ -66,11 +66,11 @@ export function FeaturedProjectCard({ project, index }: FeaturedProjectCardProps
         {/* Details */}
         <div className="space-y-1">
           <div className="flex items-center justify-between gap-2">
-            <span className={cn("text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-md", getSubCategoryColor(project.sub_category).badge)}>
+            <span className={cn("text-[10px] font-extrabold uppercase tracking-wide whitespace-nowrap truncate min-w-0 px-2.5 py-0.5 rounded-md", getSubCategoryColor(project.sub_category).badge)}>
               {project.sub_category}
             </span>
             {project.is_on_progress && (
-              <span className="text-[11px] font-extrabold text-orange-500 bg-orange-500/10 border border-orange-500/20 px-2 py-0.5 rounded-full uppercase tracking-wider animate-pulse shrink-0">
+              <span className="text-[10px] font-extrabold text-orange-500 bg-orange-500/10 border border-orange-500/20 px-2 py-0.5 rounded-full uppercase tracking-wide whitespace-nowrap animate-pulse shrink-0">
                 On Progress
               </span>
             )}
