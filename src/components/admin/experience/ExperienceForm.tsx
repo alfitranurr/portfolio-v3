@@ -339,7 +339,7 @@ export function ExperienceForm({
           </button>
           <button
             type="submit"
-            disabled={isPending}
+            disabled={isPending || isUploading}
             className="py-2.5 px-5 rounded-xl bg-primary text-primary-foreground font-semibold text-xs flex items-center gap-1.5 hover:bg-primary/90 transition-all cursor-pointer shadow-lg shadow-primary/10"
           >
             {isPending ? (

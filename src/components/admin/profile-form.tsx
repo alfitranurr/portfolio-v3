@@ -20,6 +20,7 @@ import { cn } from '@/lib/utils'
 import { BlurImage } from '@/components/ui/blur-image'
 import { uploadImage } from '@/lib/upload-image'
 import { useUploadSession } from '@/components/admin/useUploadSession'
+import { startUpload, finishUpload } from '@/lib/upload-status'
 import { motion, AnimatePresence } from 'framer-motion'
 
 interface Profile {
@@ -110,8 +111,24 @@ export function ProfileForm({ initialProfile }: ProfileFormProps) {
     const file = e.target.files?.[0]
     if (file) {
       setResumeName(file.name)
+      setHasNewResume(true)
     }
   }
+
+  // CV ikut terkirim saat Save: tampilkan indikator upload selama action berjalan
+  const [hasNewResume, setHasNewResume] = React.useState(false)
+  const resumeUploadStarted = React.useRef(false)
+  React.useEffect(() => {
+    if (isPending && hasNewResume) {
+      resumeUploadStarted.current = true
+      startUpload('Uploading CV…')
+    } else if (!isPending && resumeUploadStarted.current) {
+      resumeUploadStarted.current = false
+      const ok = !!state?.success
+      finishUpload(ok, ok ? 'CV uploaded' : 'CV upload failed')
+      if (ok) setHasNewResume(false)
+    }
+  }, [isPending, hasNewResume, state])
 
   return (
     <form action={formAction} className="space-y-8 animate-fade-in">
@@ -141,7 +158,7 @@ export function ProfileForm({ initialProfile }: ProfileFormProps) {
             {isPending ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin" />
-                <span>Saving Profile...</span>
+                <span>{hasNewResume ? 'Uploading CV & Saving...' : 'Saving Profile...'}</span>
               </>
             ) : (
               <span>Save Profile Config</span>

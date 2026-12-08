@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { UploadIndicator } from '@/components/admin/upload-indicator'
 
 export const metadata = {
   title: 'Admin Console',
@@ -13,6 +14,7 @@ export default function AdminLayout({
   return (
     <div className="w-full admin-container">
       {children}
+      <UploadIndicator />
     </div>
   )
 }

@@ -7,6 +7,7 @@
 import { uploadAssetAction, uploadImageVariantsAction } from '@/app/admin/actions'
 import { processImageFile, type ImageVariantBlob } from './image-processing'
 import type { UploadPrefix } from './image-variants'
+import { startUpload, setUploadProgress, finishUpload } from './upload-status'
 
 export interface UploadImageResult {
   success: boolean
@@ -39,8 +40,16 @@ function toBatches(variants: ImageVariantBlob[]): ImageVariantBlob[][] {
 }
 
 export async function uploadImage(file: File, prefix: UploadPrefix): Promise<UploadImageResult> {
+  startUpload('Processing image…')
+  const res = await uploadImageInner(file, prefix)
+  finishUpload(res.success, res.success ? 'Upload complete' : 'Upload failed')
+  return res
+}
+
+async function uploadImageInner(file: File, prefix: UploadPrefix): Promise<UploadImageResult> {
   try {
     const processed = await processImageFile(file)
+    setUploadProgress(0.3, 'Uploading…')
 
     if (processed.kind === 'passthrough') {
       const fd = new FormData()
@@ -51,7 +60,9 @@ export async function uploadImage(file: File, prefix: UploadPrefix): Promise<Upl
 
     const key = `${prefix}-${Date.now()}`
     const urls: Record<number, string> = {}
-    for (const batch of toBatches(processed.variants)) {
+    const batches = toBatches(processed.variants)
+    for (const [i, batch] of batches.entries()) {
+      if (batches.length > 1) setUploadProgress(0.3 + (0.7 * i) / batches.length, `Uploading ${i + 1}/${batches.length}…`)
       const fd = new FormData()
       fd.append('key', key)
       for (const v of batch) {
