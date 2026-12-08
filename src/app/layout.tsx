@@ -93,7 +93,8 @@ export default async function RootLayout({
           {/* Main Layout Container */}
           <MainLayoutContainer>
             {/* Persistent Sidebar */}
-            <Sidebar profile={profile} />
+            {/* resume_url dikosongkan: link CV hanya untuk permintaan yang sudah di-approve */}
+            <Sidebar profile={{ ...profile, resume_url: null }} />
 
             {/* Admin Sidebar (code-split, chunk only loads on /admin routes) */}
             <AdminSidebarSlot />

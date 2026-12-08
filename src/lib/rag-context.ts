@@ -72,7 +72,7 @@ export async function buildRAGContext(): Promise<string> {
 - GitHub: ${profile.github_url || '-'}
 - LinkedIn: ${profile.linkedin_url || '-'}
 - Instagram: ${profile.instagram_url || '-'}
-- Resume/CV: ${profile.resume_url || 'Belum tersedia'}`)
+- Resume/CV: ${profile.resume_url ? 'Tersedia — pengunjung bisa meminta akses lewat tombol "Request Resume (CV)" di halaman utama (perlu persetujuan Al Fitra). Jangan berikan link file CV.' : 'Belum tersedia'}`)
 
   // --- Tech Stack ---
   const techLines = skills.map(
@@ -148,7 +148,7 @@ export async function buildRAGContext(): Promise<string> {
 export function buildSystemPrompt(context: string, options: { resumeText?: string | null } = {}): string {
   const resumeRule = options.resumeText
     ? `
-10. **Dokumen CV/Resume**: Bagian "CV / RESUME RESMI" di bawah adalah isi dokumen CV resmi Al Fitra (file yang sama dengan tombol "Download Resume (CV)" di website). Gunakan sebagai sumber utama bersama data portfolio. Jika ada perbedaan, utamakan data yang paling detail/terbaru, dan sebutkan bahwa informasinya berasal dari CV bila relevan.`
+10. **Dokumen CV/Resume**: Bagian "CV / RESUME RESMI" di bawah adalah isi dokumen CV resmi Al Fitra (file yang sama dengan tombol "Request Resume (CV)" di website). Gunakan sebagai sumber utama bersama data portfolio. Jika ada perbedaan, utamakan data yang paling detail/terbaru, dan sebutkan bahwa informasinya berasal dari CV bila relevan.`
     : ''
   const resumeSection = options.resumeText
     ? `

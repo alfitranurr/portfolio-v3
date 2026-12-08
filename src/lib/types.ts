@@ -80,6 +80,18 @@ export interface Message {
   created_at: string
 }
 
+export type ResumeRequestStatus = 'pending' | 'approved' | 'rejected'
+
+export interface ResumeRequest {
+  id: string
+  name: string
+  email: string
+  purpose: string | null
+  status: ResumeRequestStatus
+  created_at: string
+  decided_at: string | null
+}
+
 export interface Skill {
   id: string
   name: string
@@ -101,4 +113,3 @@ export interface Photo {
   created_at?: string
   updated_at?: string
 }
-

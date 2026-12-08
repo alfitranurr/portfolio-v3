@@ -1,9 +1,10 @@
 import Link from 'next/link'
-import { ArrowUpRight, Download, Rocket } from 'lucide-react'
+import { ArrowUpRight, Rocket } from 'lucide-react'
 import { getProfile, getProjectSummaries, getSkills, getPhotos, sortFeaturedProjects } from '@/lib/data-service'
 import { SkillsMarquee } from '@/components/skills-marquee'
 import { JourneyMarquee } from '@/components/journey-marquee'
 import { FeaturedProjectCard } from '@/components/featured-project-card'
+import { ResumeRequestButton } from '@/components/resume-request-button'
 
 export const revalidate = 3600 // Revalidate cache every hour (ISR)
 
@@ -43,22 +44,7 @@ export default async function HomePage() {
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-2">
-              {profile.resume_url ? (
-                <a
-                  href={profile.resume_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2 px-5 py-3 rounded-xl bg-primary text-primary-foreground font-semibold hover:bg-primary/90 hover:scale-[1.02] active:scale-[0.98] transition-all shadow-lg shadow-primary/20 text-sm cursor-pointer"
-                >
-                  <Download className="w-4.5 h-4.5" />
-                  <span>Download Resume (CV)</span>
-                </a>
-              ) : (
-                <span className="flex items-center gap-2 px-5 py-3 rounded-xl bg-slate-200/50 dark:bg-slate-800/50 text-muted-foreground font-semibold text-sm border border-slate-300/10 cursor-not-allowed">
-                  <Download className="w-4.5 h-4.5" />
-                  <span>Resume (CV) Pending</span>
-                </span>
-              )}
+              <ResumeRequestButton hasResume={!!profile.resume_url} />
             </div>
           </div>
         </div>
