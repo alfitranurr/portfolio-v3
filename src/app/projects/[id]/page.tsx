@@ -85,6 +85,22 @@ const actionBtn =
   'group flex items-center gap-2 px-4 py-2.5 rounded-xl glass-card border border-slate-200/10 text-foreground font-semibold text-xs cursor-pointer transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-foreground/20 active:translate-y-0 active:scale-[0.98]'
 const actionIcon = 'w-4 h-4 transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-6'
 
+/**
+ * Pecah deskripsi panjang jadi poin-poin agar mudah dipindai.
+ * Baris baru (dari admin) dipakai apa adanya; kalau tidak ada, dipecah per kalimat / titik koma.
+ * Teks di DB tidak diubah, hanya cara tampilnya.
+ */
+function toOverviewPoints(text: string): string[] {
+  const trimmed = text.trim()
+  const parts = trimmed.includes('\n')
+    ? trimmed.split(/\n+/)
+    :trimmed.split(/;\s+|(?<=[.!?])\s+(?=[A-Z])/)
+  return parts
+    .map((part) => part.replace(/^[-•*]\s*/, '').replace(/^(serta|dan|and|also)\s+/i, '').replace(/[;,]\s*$/, '').trim())
+    .filter(Boolean)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+}
+
 const cleanProps = (props: Record<string, unknown>) => {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { node, ...rest } = props
@@ -98,6 +114,8 @@ export default async function ProjectDetailPage({ params }: PageProps) {
   if (!project) {
     notFound()
   }
+
+  const [overviewLead = project.description, ...overviewPoints] = toOverviewPoints(project.description || '')
 
   return (
     <div className="space-y-8 w-full">
@@ -229,12 +247,22 @@ export default async function ProjectDetailPage({ params }: PageProps) {
         </div>
       )}
 
-      {/* Overview */}
-      <section className="space-y-3">
+      {/* Overview: kalimat pertama sebagai ringkasan (garis aksen kiri), sisanya poin-poin */}
+      <section className="space-y-4">
         <h2 className="text-lg font-extrabold text-foreground">Overview</h2>
-        <p className="text-sm md:text-base text-foreground/80 leading-relaxed md:leading-[1.8] md:text-justify whitespace-pre-line">
-          {project.description}
+        <p className="border-l-2 border-foreground/25 pl-4 text-sm md:text-base font-medium text-foreground leading-relaxed">
+          {overviewLead}
         </p>
+        {overviewPoints.length > 0 && (
+          <ul className="space-y-3">
+            {overviewPoints.map((point, i) => (
+              <li key={i} className="flex gap-3 text-sm md:text-base text-foreground/80 leading-relaxed">
+                <span aria-hidden className="mt-[0.6em] md:mt-[0.65em] w-1.5 h-1.5 rounded-full bg-foreground/40 shrink-0" />
+                <span>{point}</span>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
       {/* Interactive Embed (Tableau Dashboard or Plotly charts) */}
