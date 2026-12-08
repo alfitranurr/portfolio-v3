@@ -1,9 +1,10 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import ReactMarkdown from 'react-markdown'
-import { ArrowLeft, ExternalLink, Calendar, Sparkles, Presentation } from 'lucide-react'
+import { ArrowLeft, ExternalLink, Calendar, Sparkles, Presentation, Maximize2 } from 'lucide-react'
 import { Github, PythonIcon } from '@/components/icons'
-import { getProjectById, getProjects } from '@/lib/data-service'
+import { getProjectById, getProjects, getProjectSummaries } from '@/lib/data-service'
+import { FeaturedProjectCard } from '@/components/featured-project-card'
 import { BlurImage } from '@/components/ui/blur-image'
 import { IMAGE_SIZES } from '@/lib/image-variants'
 import { getSubCategoryColor, cn } from '@/lib/utils'
@@ -88,11 +89,18 @@ const cleanProps = (props: Record<string, unknown>) => {
 
 export default async function ProjectDetailPage({ params }: PageProps) {
   const { id } = await params
-  const project = await getProjectById(id)
+  const [project, allProjects] = await Promise.all([getProjectById(id), getProjectSummaries()])
 
   if (!project) {
     notFound()
   }
+
+  // Project lain: kategori yang sama dulu, lalu sisanya
+  const others = allProjects.filter((p) => p.id !== project.id)
+  const relatedProjects = [
+    ...others.filter((p) => p.sub_category === project.sub_category),
+    ...others.filter((p) => p.sub_category !== project.sub_category),
+  ].slice(0, 3)
 
   return (
     <div className="space-y-8 w-full">
@@ -106,14 +114,14 @@ export default async function ProjectDetailPage({ params }: PageProps) {
       </Link>
 
       {/* Hero Header */}
-      <div className="space-y-4">
+      <div className="space-y-5">
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-2">
-            <span className={cn("text-[11px] font-extrabold uppercase tracking-widest px-3 py-1 rounded-full", getSubCategoryColor(project.sub_category).badge)}>
+            <span className={cn("text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full", getSubCategoryColor(project.sub_category).badge)}>
               {project.sub_category}
             </span>
             {project.is_on_progress && (
-              <span className="text-[11px] font-extrabold text-orange-500 bg-orange-500/10 border border-orange-500/20 px-3 py-1 rounded-full uppercase tracking-widest animate-pulse shrink-0">
+              <span className="text-[11px] font-extrabold text-orange-500 bg-orange-500/10 border border-orange-500/20 px-3 py-1 rounded-full uppercase tracking-wider animate-pulse shrink-0">
                 On Progress
               </span>
             )}
@@ -129,12 +137,8 @@ export default async function ProjectDetailPage({ params }: PageProps) {
           </h1>
         </div>
 
-        <p className="text-sm md:text-base text-muted-foreground leading-relaxed">
-          {project.description}
-        </p>
-
         {/* Buttons Panel */}
-        <div className="flex flex-wrap items-center gap-3 pt-2">
+        <div className="flex flex-wrap items-center gap-3">
           {project.github_url && (
             <a
               href={project.github_url}
@@ -182,10 +186,15 @@ export default async function ProjectDetailPage({ params }: PageProps) {
         </div>
       </div>
 
-      {/* Main Cover Banner */}
-      <div className="relative aspect-video w-full rounded-3xl overflow-hidden bg-gradient-to-br from-slate-200/10 to-slate-200/5 dark:from-slate-800/10 dark:to-slate-800/5 border border-slate-200/10 dark:border-slate-800/10 flex items-center justify-center">
-        {project.cover_image ? (
-          <>
+      {/* Main Cover Banner — klik untuk buka gambar ukuran penuh (infografis sering padat teks) */}
+      {project.cover_image ? (
+        <a
+          href={project.cover_image}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Open full-size image of ${project.title}`}
+          className="group relative aspect-video w-full rounded-3xl overflow-hidden bg-gradient-to-br from-slate-200/10 to-slate-200/5 dark:from-slate-800/10 dark:to-slate-800/5 border border-slate-200/10 dark:border-slate-800/10 flex items-center justify-center cursor-zoom-in"
+        >
             {/* Blurred ambient background */}
             <BlurImage
               src={project.cover_image}
@@ -207,16 +216,29 @@ export default async function ProjectDetailPage({ params }: PageProps) {
               sizes={IMAGE_SIZES.hero}
               className="w-full h-full object-contain relative z-10"
             />
-          </>
-        ) : (
+            <span className="absolute bottom-3 right-3 z-20 flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-black/60 text-white text-[11px] font-semibold md:opacity-0 md:group-hover:opacity-100 md:group-focus-visible:opacity-100 transition-opacity">
+              <Maximize2 className="w-3.5 h-3.5" />
+              <span>View full image</span>
+            </span>
+        </a>
+      ) : (
+        <div className="relative aspect-video w-full rounded-3xl overflow-hidden border border-slate-200/10 dark:border-slate-800/10">
           <div className="w-full h-full bg-gradient-to-tr from-neutral-300/5 to-neutral-500/5 flex flex-col items-center justify-center p-6">
             <Sparkles className="text-primary/20 w-12 h-12 mb-2" />
             <span className="text-muted-foreground/30 font-bold uppercase tracking-wider text-xs text-center">
               {project.title} Case Study
             </span>
           </div>
-        )}
-      </div>
+        </div>
+      )}
+
+      {/* Overview: lebar baris dibatasi agar paragraf panjang tetap enak dibaca */}
+      <section className="space-y-3">
+        <h2 className="text-lg font-extrabold text-foreground">Overview</h2>
+        <p className="max-w-3xl text-sm md:text-base text-foreground/80 leading-relaxed md:leading-[1.8] whitespace-pre-line">
+          {project.description}
+        </p>
+      </section>
 
       {/* Interactive Embed (Tableau Dashboard or Plotly charts) */}
       {project.embed_code && (
@@ -230,6 +252,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
       )}
 
       {/* Case Study Markdown Content */}
+      {project.content?.trim() && (
       <article className="p-6 md:p-10 rounded-3xl glass-panel border border-slate-200/10 dark:border-slate-800/10">
         <ReactMarkdown
           components={{
@@ -299,9 +322,33 @@ export default async function ProjectDetailPage({ params }: PageProps) {
             }
           }}
         >
-          {project.content || '*No case study documentation provided yet.*'}
+          {project.content}
         </ReactMarkdown>
       </article>
+      )}
+
+      {/* Lanjut eksplorasi: halaman detail tidak berakhir buntu */}
+      {relatedProjects.length > 0 && (
+        <section className="space-y-6 pt-4 border-t border-slate-200/60 dark:border-slate-800/40">
+          <div className="flex items-end justify-between gap-4 pt-6">
+            <div className="space-y-1">
+              <h2 className="text-2xl font-semibold tracking-tight">More Projects</h2>
+              <p className="text-xs text-muted-foreground">Other work you might find interesting</p>
+            </div>
+            <Link
+              href="/projects"
+              className="shrink-0 whitespace-nowrap text-xs font-bold px-3.5 py-2 rounded-xl bg-foreground/5 dark:bg-white/5 border border-foreground/10 dark:border-white/10 text-foreground hover:bg-foreground/10 dark:hover:bg-white/10 transition-all cursor-pointer"
+            >
+              View all projects
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {relatedProjects.map((p, index) => (
+              <FeaturedProjectCard key={p.id} project={p} index={index} />
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   )
 }
