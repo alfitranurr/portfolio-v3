@@ -3,8 +3,7 @@ import { notFound } from 'next/navigation'
 import ReactMarkdown from 'react-markdown'
 import { ArrowLeft, ExternalLink, Calendar, Sparkles, Presentation, Maximize2 } from 'lucide-react'
 import { Github, PythonIcon } from '@/components/icons'
-import { getProjectById, getProjects, getProjectSummaries } from '@/lib/data-service'
-import { FeaturedProjectCard } from '@/components/featured-project-card'
+import { getProjectById, getProjects } from '@/lib/data-service'
 import { BlurImage } from '@/components/ui/blur-image'
 import { IMAGE_SIZES } from '@/lib/image-variants'
 import { getSubCategoryColor, cn } from '@/lib/utils'
@@ -89,18 +88,11 @@ const cleanProps = (props: Record<string, unknown>) => {
 
 export default async function ProjectDetailPage({ params }: PageProps) {
   const { id } = await params
-  const [project, allProjects] = await Promise.all([getProjectById(id), getProjectSummaries()])
+  const project = await getProjectById(id)
 
   if (!project) {
     notFound()
   }
-
-  // Project lain: kategori yang sama dulu, lalu sisanya
-  const others = allProjects.filter((p) => p.id !== project.id)
-  const relatedProjects = [
-    ...others.filter((p) => p.sub_category === project.sub_category),
-    ...others.filter((p) => p.sub_category !== project.sub_category),
-  ].slice(0, 3)
 
   return (
     <div className="space-y-8 w-full">
@@ -232,10 +224,10 @@ export default async function ProjectDetailPage({ params }: PageProps) {
         </div>
       )}
 
-      {/* Overview: lebar baris dibatasi agar paragraf panjang tetap enak dibaca */}
+      {/* Overview */}
       <section className="space-y-3">
         <h2 className="text-lg font-extrabold text-foreground">Overview</h2>
-        <p className="max-w-3xl text-sm md:text-base text-foreground/80 leading-relaxed md:leading-[1.8] whitespace-pre-line">
+        <p className="text-sm md:text-base text-foreground/80 leading-relaxed md:leading-[1.8] md:text-justify whitespace-pre-line">
           {project.description}
         </p>
       </section>
@@ -325,29 +317,6 @@ export default async function ProjectDetailPage({ params }: PageProps) {
           {project.content}
         </ReactMarkdown>
       </article>
-      )}
-
-      {/* Lanjut eksplorasi: halaman detail tidak berakhir buntu */}
-      {relatedProjects.length > 0 && (
-        <section className="space-y-6 pt-4 border-t border-slate-200/60 dark:border-slate-800/40">
-          <div className="flex items-end justify-between gap-4 pt-6">
-            <div className="space-y-1">
-              <h2 className="text-2xl font-semibold tracking-tight">More Projects</h2>
-              <p className="text-xs text-muted-foreground">Other work you might find interesting</p>
-            </div>
-            <Link
-              href="/projects"
-              className="shrink-0 whitespace-nowrap text-xs font-bold px-3.5 py-2 rounded-xl bg-foreground/5 dark:bg-white/5 border border-foreground/10 dark:border-white/10 text-foreground hover:bg-foreground/10 dark:hover:bg-white/10 transition-all cursor-pointer"
-            >
-              View all projects
-            </Link>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {relatedProjects.map((p, index) => (
-              <FeaturedProjectCard key={p.id} project={p} index={index} />
-            ))}
-          </div>
-        </section>
       )}
     </div>
   )
