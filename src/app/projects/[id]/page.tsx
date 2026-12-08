@@ -80,6 +80,11 @@ export async function generateMetadata({ params }: PageProps) {
   }
 }
 
+// Semua tombol aksi project memakai gaya yang sama (glass) + animasi hover
+const actionBtn =
+  'group flex items-center gap-2 px-4 py-2.5 rounded-xl glass-card border border-slate-200/10 text-foreground font-semibold text-xs cursor-pointer transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-foreground/20 active:translate-y-0 active:scale-[0.98]'
+const actionIcon = 'w-4 h-4 transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-6'
+
 const cleanProps = (props: Record<string, unknown>) => {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { node, ...rest } = props
@@ -136,9 +141,9 @@ export default async function ProjectDetailPage({ params }: PageProps) {
               href={project.github_url}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-2 px-4 py-2.5 rounded-xl glass-card border border-slate-200/10 hover:border-primary/20 text-foreground font-semibold text-xs transition-all cursor-pointer"
+              className={actionBtn}
             >
-              <Github className="w-4 h-4" />
+              <Github className={actionIcon} />
               <span>View Repository</span>
             </a>
           )}
@@ -147,9 +152,9 @@ export default async function ProjectDetailPage({ params }: PageProps) {
               href={project.demo_url}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground font-semibold hover:bg-primary/95 transition-all text-xs cursor-pointer"
+              className={actionBtn}
             >
-              <ExternalLink className="w-4 h-4" />
+              <ExternalLink className={actionIcon} />
               <span>Live Demonstration</span>
             </a>
           )}
@@ -158,9 +163,9 @@ export default async function ProjectDetailPage({ params }: PageProps) {
               href={project.notebook_url}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-neutral-500/15 border border-neutral-500/20 text-neutral-700 dark:text-neutral-300 font-semibold hover:bg-neutral-500/25 transition-all text-xs cursor-pointer"
+              className={actionBtn}
             >
-              <PythonIcon className="w-4 h-4" />
+              <PythonIcon className={actionIcon} />
               <span>Open Notebook</span>
             </a>
           )}
@@ -169,9 +174,9 @@ export default async function ProjectDetailPage({ params }: PageProps) {
               href={project.slide_url}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-neutral-600/15 border border-neutral-600/20 text-neutral-700 dark:text-neutral-300 font-semibold hover:bg-neutral-600/25 transition-all text-xs cursor-pointer"
+              className={actionBtn}
             >
-              <Presentation className="w-4 h-4" />
+              <Presentation className={actionIcon} />
               <span>View Reporting Presentation</span>
             </a>
           )}
