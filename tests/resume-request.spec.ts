@@ -25,8 +25,10 @@ test('resume download requires admin approval', async ({ page, context, baseURL 
   await page.fill('#resume-name', 'Recruiter Test')
   await page.fill('#resume-email', 'recruiter@example.com')
   await page.fill('#resume-purpose', 'Hiring for a data role')
-  await page.getByRole('button', { name: 'Send Request' }).click()
-  await expect(page.getByText('Waiting for Approval')).toBeVisible({ timeout: 15000 })
+  await page.getByRole('button', { name: 'Send request' }).click()
+  await expect(page.getByRole('heading', { name: 'Request sent' })).toBeVisible({ timeout: 15000 })
+  await page.getByRole('button', { name: 'Done' }).click()
+  await expect(page.getByText('Waiting for Approval', { exact: true })).toBeVisible()
 
   // Admin approve
   await page.goto('/login')
